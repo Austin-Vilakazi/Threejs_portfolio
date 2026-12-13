@@ -57,7 +57,16 @@ For Cloudflare Pages use the build command `npm run build` and output directory 
 - `src/constants/index.js` contains work history and tools.
 
 
-The desktop model embeds its textures directly in the glTF file. The model and textures retain their original credits.
+## Production model compression
+
+The desktop used to fetch a JSON file containing 51 base64 textures plus a separate geometry buffer. Vite now packs each scene into one GLB with WebP textures (quality 90, original resolution) and Meshopt geometry compression. The globe still loads near the contact section. Development uses the source glTF files. Both model credits remain in the production build.
+
+| Scene | Original assets | Production GLB | Reduction |
+| --- | ---: | ---: | ---: |
+| Desktop | 11,599,368 bytes | 3,200,640 bytes | 72.4% |
+| Globe | 3,011,887 bytes | 781,400 bytes | 74.1% |
+
+These are file sizes before HTTP compression. CI checks the GLB headers, embedded WebP images and budgets of 3.6 MB for the desktop and 0.95 MB for the globe. Run the browser tests against the production preview to exercise the packed assets.
 
 ## Continuous integration and deployment
 
