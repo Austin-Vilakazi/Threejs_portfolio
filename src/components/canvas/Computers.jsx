@@ -1,5 +1,6 @@
+import PropTypes from "prop-types";
 import VisibleScene from "./VisibleScene";
-import React, { Suspense, useEffect, useState } from "react";
+import { Suspense, useEffect, useState } from "react";
 import { Canvas } from "@react-three/fiber";
 import { OrbitControls, useGLTF } from "@react-three/drei";
 
@@ -29,6 +30,8 @@ const Computers = ({ isMobile }) => {
     </mesh>
   );
 };
+
+Computers.propTypes = { isMobile: PropTypes.bool.isRequired };
 
 const ComputersCanvas = () => {
   const [isMobile, setIsMobile] = useState(false);
