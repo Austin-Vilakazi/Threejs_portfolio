@@ -73,33 +73,27 @@ jobs:
             console.log(folder, scene.images.length, 'textures validated');
           }
           JS
-      - name: Lint against existing issues
+      - name: Require zero ESLint errors and warnings
+        run: npm run lint -- --max-warnings=0
+      - name: Install Chromium for Playwright
+        run: npx playwright install --with-deps chromium --only-shell
+      - name: Check desktop and phone layouts in Chromium
+        env:
+          CHECK_FORM: ${{ github.ref == 'refs/heads/main' && github.event_name != 'pull_request' && 'yes' || 'no' }}
         run: |
-          node --input-type=module <<'JS'
-          import { ESLint } from 'eslint';
-          // Temporary ceilings per file and rule. Reduce as legacy findings are fixed.
-          const baseline = {
-            About: [1,3,1,0,3], Contact: [1,0,0,0,2], Experience: [1,7,0,0,3],
-            Hero: [0,0,0,1,0], Navbar: [1], Tech: [0,0,0,0,2],
-            'canvas/Ball': [1,2,8], 'canvas/Computers': [1,1,11],
-            'canvas/Earth': [1,0,3], 'canvas/Stars': [0,0,1],
-            'canvas/VisibleScene': [0,5]
-          };
-          const rules = ['no-unused-vars', 'react/prop-types', 'react/no-unknown-property',
-            'react/no-unescaped-entities', 'react-refresh/only-export-components'];
-          const results = await new ESLint().lintFiles(['.']);
-          for (const result of results) {
-            const file = result.filePath.slice(process.cwd().length + 1);
-            const key = file.match(/^src\/components\/(.+)\.jsx$/)?.[1];
-            const counts = {};
-            for (const {ruleId, line, message} of result.messages) {
-              const count = counts[ruleId] = (counts[ruleId] || 0) + 1;
-              const over = count > (baseline[key]?.[rules.indexOf(ruleId)] ?? 0);
-              console.log(file, line, ruleId, message);
-              if (over) process.exitCode = 1;
-            }
-          }
-          JS
+          node node_modules/vite/bin/vite.js preview --host 127.0.0.1 --strictPort &
+          server=$!
+          trap 'kill "$server" || true' EXIT
+          curl -fsS --retry 10 --retry-connrefused --retry-delay 1 http://127.0.0.1:4173/ >/dev/null
+          npx playwright test --workers=1 --reporter=list
+      - name: Keep browser diagnostics on failure
+        if: failure()
+        uses: actions/upload-artifact@v6
+        with:
+          name: browser-diagnostics
+          path: test-results/
+          if-no-files-found: ignore
+          retention-days: 3
 
       - name: Save verified site
         if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
