@@ -44,7 +44,7 @@ jobs:
         run: |
           node --input-type=module <<'JS'
           import { readFileSync, statSync } from 'node:fs';
-          import { resolve, dirname, sep } from 'node:path';
+          import { resolve, sep } from 'node:path';
           import assert from 'node:assert/strict';
           const root = resolve('dist');
           function check(base, uri) {
@@ -58,19 +58,30 @@ jobs:
           assert(urls.some(m => m[1].endsWith('.js')), 'Missing JS entry');
           assert(urls.some(m => m[1].endsWith('.css')), 'Missing stylesheet');
           for (const [, url] of urls) check(root, url);
-          for (const folder of ['desktop_pc', 'planet']) {
-            const file = check(root, folder + '/scene.gltf');
+          for (const [folder, budget] of [['desktop_pc', 3600000], ['planet', 950000]]) {
             check(root, folder + '/license.txt');
-            const scene = JSON.parse(readFileSync(file, 'utf8'));
-            assert(scene.meshes.length && scene.buffers.length && scene.images.length);
-            for (const item of [...scene.buffers, ...scene.images]) {
-              const uri = item.uri;
-              const size = uri.startsWith('data:')
-                ? Buffer.from(uri.split(',')[1], 'base64').length
-                : statSync(check(dirname(file), uri)).size;
-              assert(size > 0 && (!item.byteLength || size >= item.byteLength), folder);
+            const glb = readFileSync(check(root, folder + '/scene.glb'));
+            assert(glb.length <= budget, folder + ' exceeds byte budget');
+            assert.equal(glb.toString('ascii', 0, 4), 'glTF');
+            assert.equal(glb.readUInt32LE(4), 2);
+            assert.equal(glb.readUInt32LE(8), glb.length);
+            const end = 20 + glb.readUInt32LE(12);
+            assert.equal(glb.toString('ascii', 16, 20), 'JSON');
+            const scene = JSON.parse(glb.toString('utf8', 20, end));
+            const bin = glb.subarray(end + 8);
+            assert.equal(glb.readUInt32LE(end), bin.length);
+            assert.equal(glb.readUInt32LE(end + 4), 0x004e4942);
+            assert(scene.meshes.length && scene.images.length);
+            assert(scene.buffers.every(b => !b.uri));
+            for (const image of scene.images) {
+              const view = scene.bufferViews[image.bufferView];
+              const start = view.byteOffset || 0;
+              assert.equal(view.buffer, 0);
+              assert(view.byteLength > 12 && start + view.byteLength <= bin.length);
+              assert.equal(image.mimeType, 'image/webp');
+              assert.equal(bin.toString('ascii', start + 8, start + 12), 'WEBP');
             }
-            console.log(folder, scene.images.length, 'textures validated');
+            console.log(folder, glb.length, 'bytes,', scene.images.length, 'WebP textures');
           }
           JS
       - name: Require zero ESLint errors and warnings
