@@ -57,8 +57,12 @@ For Cloudflare Pages use the build command `npm run build` and output directory 
 - `src/constants/index.js` contains work history and tools.
 
 
-The GitHub version embeds the desktop texture images in the glTF file. The live build used separate texture files. The model and textures retain their original credits.
+The desktop model embeds its textures directly in the glTF file. The model and textures retain their original credits.
 
-## Continuous integration
+## Continuous integration and deployment
 
-On pushes and pull requests to main, GitHub Actions installs locked dependencies, builds the production site and checks the JavaScript, CSS, model buffers, textures and model licences. ESLint findings are compared with the existing per-file, per-rule baseline. Increases fail the check. This workflow does not deploy the site.
+On pushes and pull requests to main, GitHub Actions installs locked dependencies, builds the production site and checks the JavaScript, CSS, model buffers, textures and model licences. ESLint findings are compared with the existing per-file, per-rule baseline. Increases fail the check. Pull requests only run checks.
+
+After the checks pass on a push or manual run on main, a separate job downloads the verified artifact and publishes it with Wrangler. The job reads the project's production branch from Cloudflare. Setting the repository variable `PAGES_PRODUCTION` to `enabled` selects production. Any other value sends subsequent deployments to the `ci-preview` branch. Changing this variable does not roll back a live deployment.
+
+GitHub Actions stores the Cloudflare token and account ID as repository secrets. The form uses a separate `PORTFOLIO_FORM` JSON secret with the fields `service`, `template` and `publicKey`. These three client settings are included in the compiled site. Missing form settings block the main build.
