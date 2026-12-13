@@ -1,5 +1,7 @@
 # Interactive 3D portfolio
 
+[![Portfolio CI](https://github.com/Austin-Vilakazi/Threejs_portfolio/actions/workflows/portfolio.yml/badge.svg?branch=main)](https://github.com/Austin-Vilakazi/Threejs_portfolio/actions/workflows/portfolio.yml)
+
 [View the live portfolio](https://austin-vilakazi.pages.dev/) · [LinkedIn](https://www.linkedin.com/in/austin-vilakazi/)
 
 A React portfolio featuring a 3D desktop, an experience timeline and a rotating globe. I built the scenes with Three.js and React Three Fiber, bundled the site with Vite and deployed it on Cloudflare Pages.
@@ -56,3 +58,7 @@ For Cloudflare Pages use the build command `npm run build` and output directory 
 
 
 The GitHub version embeds the desktop texture images in the glTF file. The live build used separate texture files. The model and textures retain their original credits.
+
+## Continuous integration
+
+On pushes and pull requests to main, GitHub Actions installs locked dependencies, builds the production site and checks the JavaScript, CSS, model buffers, textures and model licences. ESLint findings are compared with the existing per-file, per-rule baseline. Increases fail the check. This workflow does not deploy the site.
