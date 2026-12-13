@@ -30,3 +30,29 @@ Across the revision, the deployment ZIP decreased from 14.7 MB to 9.9 MB. This m
 ## Model credits
 
 [Gaming Desktop PC](https://sketchfab.com/3d-models/gaming-desktop-pc-d1d8282c9916438091f11aeb28787b66) by Yolala1232 and [Stylized planet](https://sketchfab.com/3d-models/stylized-planet-789725db86f547fc9163b00f302c3e70) by cmzw are licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+
+## Run locally
+
+Use Node.js 22 or 24. From the repository root run the following commands.
+
+```sh
+npm ci
+npm run dev
+```
+
+Open the local address printed by Vite. The email link works without configuration. To enable the form, copy `.env.example` to `.env.local`, supply your own EmailJS settings and restart Vite. Vite exposes these values to clients. Never put private keys in them.
+
+## Build and verify
+
+Run `npm run build`, then `npm run preview`. In a WebGL-enabled browser, open Work and Contact, scroll back to the top and repeat. Check both models at the viewport sizes above and look for context loss in the console. Delivering email requires separate testing with EmailJS configured.
+
+For Cloudflare Pages use the build command `npm run build` and output directory `dist`. Serve at the domain root. Configure the three public EmailJS settings before building if needed.
+
+## Source guide
+
+- `src/components/canvas/VisibleScene.jsx` controls scene loading.
+- `src/components/canvas/Computers.jsx` and `Earth.jsx` configure the models and cameras.
+- `src/constants/index.js` contains work history and tools.
+
+
+The GitHub version embeds the desktop texture images in the glTF file. The live build used separate texture files. The model and textures retain their original credits.
