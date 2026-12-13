@@ -31,8 +31,19 @@ export default [
       'react/jsx-no-target-blank': 'off',
       'react-refresh/only-export-components': [
         'warn',
-        { allowConstantExport: true },
+        { allowConstantExport: true, customHOCs: ["SectionWrapper"] },
       ],
+    },
+  },
+  {
+    // Fiber attaches these props to Three.js objects rather than DOM elements.
+    files: ['src/components/canvas/*.jsx'],
+    rules: {
+      'react/no-unknown-property': ['error', { ignore: [
+        'args', 'castShadow', 'receiveShadow', 'flatShading', 'polygonOffset',
+        'polygonOffsetFactor', 'rotation', 'rotation-y', 'position', 'position-y',
+        'object', 'groundColor', 'angle', 'intensity', 'penumbra', 'shadow-mapSize',
+      ] }],
     },
   },
 ]

@@ -61,8 +61,15 @@ The desktop model embeds its textures directly in the glTF file. The model and t
 
 ## Continuous integration and deployment
 
-On pushes and pull requests to main, GitHub Actions installs locked dependencies, builds the production site and checks the JavaScript, CSS, model buffers, textures and model licences. ESLint findings are compared with the existing per-file, per-rule baseline. Increases fail the check. Pull requests only run checks.
+On pushes and pull requests to main, GitHub Actions installs locked dependencies, builds the production site and checks the JavaScript, CSS, model buffers, textures and model licences. ESLint must finish with zero errors and zero warnings. Playwright tests the production build at 1366 × 768 and 390 × 844 in Chromium. It checks navigation, horizontal overflow, visible WebGL output, and whether the original desktop canvas survives a round trip to Contact. On main, the suite also checks form validation without sending an email. Pull requests only run checks.
 
 After the checks pass on a push or manual run on main, a separate job downloads the verified artifact and publishes it with Wrangler. The job reads the project's production branch from Cloudflare. Setting the repository variable `PAGES_PRODUCTION` to `enabled` selects production. Any other value sends subsequent deployments to the `ci-preview` branch. Changing this variable does not roll back a live deployment.
 
 GitHub Actions stores the Cloudflare token and account ID as repository secrets. The form uses a separate `PORTFOLIO_FORM` JSON secret with the fields `service`, `template` and `publicKey`. These three client settings are included in the compiled site. Missing form settings block the main build.
+
+### Run the browser checks locally
+
+1. Run `npm ci`, then `npm run lint -- --max-warnings=0` and `npm run build`.
+2. Run `npx playwright install chromium --only-shell`.
+3. In one terminal, start `npm run preview -- --host 127.0.0.1 --strictPort`.
+4. In a second terminal, run `npx playwright test --workers=1`. Set `CHECK_FORM=yes` when using an EmailJS-configured build. Screenshots go to `test-results/`.

@@ -1,3 +1,4 @@
+import PropTypes from "prop-types";
 import { Component, useEffect, useRef, useState } from "react";
 
 class SceneBoundary extends Component {
@@ -33,3 +34,14 @@ export default function VisibleScene({ children, className = "w-full h-full", fa
     </div>
   );
 }
+
+SceneBoundary.propTypes = {
+  children: PropTypes.node.isRequired,
+  fallback: PropTypes.node,
+};
+
+VisibleScene.propTypes = {
+  children: PropTypes.oneOfType([PropTypes.node, PropTypes.func]).isRequired,
+  className: PropTypes.string,
+  fallback: PropTypes.node,
+};
