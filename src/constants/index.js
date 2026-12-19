@@ -24,6 +24,10 @@ import {
       title: "About",
     },
     {
+      id: "citadel",
+      title: "Projects",
+    },
+    {
       id: "work",
       title: "Work",
     },
