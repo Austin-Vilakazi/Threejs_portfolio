@@ -11,6 +11,18 @@ const App = () => {
           <Hero />
         </div>
         <About />
+        <section id="citadel" aria-labelledby="citadel-title" className="mx-auto max-w-7xl px-6 py-12 sm:px-16">
+          <p className="text-sm uppercase tracking-widest text-[#83ffd1]">AWS security lab · Simulation</p>
+          <h2 id="citadel-title" className="mt-3 text-4xl font-bold text-white sm:text-6xl">Citadel</h2>
+          <p className="mt-4 max-w-2xl text-[17px] leading-7 text-secondary">
+            What happens when an S3 public access setting is switched off?
+            Follow four scans and one repair in a 3D replay, then inspect each AWS service
+            to see how the change was detected and verified.
+          </p>
+          <a className="mt-6 inline-block border-b border-[#83ffd1] pb-1 font-semibold text-[#83ffd1] hover:text-white" href="/citadel">
+            Open the 3D simulation <span aria-hidden="true">↗</span>
+          </a>
+        </section>
         <Experience />
         <Tech />
 
